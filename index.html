@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мяу</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333333;
+            overflow: hidden;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 25px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.2em;
+            color: #333333;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .image-container {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 3px solid #f0f0f0;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .image-container img {
+            width: 100%;
+            display: block;
+            pointer-events: none; /* Клики идут сквозь картинку */
+            transition: transform 0.1s ease;
+        }
+
+        /* Зона лапы настроена под вашу картинку */
+        .paw-zone {
+            position: absolute;
+            left: 40%;
+            bottom: 20%;      
+            transform: translateX(-30%);
+            width: 30%;       
+            height: 20%;      
+            border-radius: 50%;
+            cursor: pointer;
+            background: rgba(0, 0, 0, 0);
+            transition: background 0.2s;
+        }
+
+        .paw-zone:hover {
+            background: rgba(0, 0, 0, 0.05);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .paw-zone:active {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .caption {
+            font-size: 1.1em;
+            color: #666666;
+            font-style: italic;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .counter-box {
+            background: #fafafa;
+            border: 2px solid #eeeeee;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .counter-box span {
+            font-size: 1em;
+            color: #888888;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        #score {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #333333;
+        }
+
+        .hint {
+            font-size: 0.85em;
+            color: #aaaaaa;
+            margin-top: 10px;
+        }
+
+        .float-plus {
+            position: absolute;
+            color: #333333;
+            font-size: 1.8em;
+            font-weight: bold;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+            z-index: 10;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -80px) scale(1.5); }
+        }
+
+        @keyframes pawPress {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.97); }
+            100% { transform: scale(1); }
+        }
+
+        .pressed { animation: pawPress 0.2s ease; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>МейМей скучает</h1><div class="image-container" id="imageContainer">
+            <!-- КАРТИНКА ВСТРОЕНА В ФОРМАТЕ BASE64 -->
+            <img src="meimei.jpg"/>
+            
+            <!-- Кликабельная зона на лапе -->
+            <div class="paw-zone" id="pawZone" title="Тапни по лапке!"></div>
+        </div>
+
+        <p class="caption">
+            Тапай
+        </p>
+
+        <div class="counter-box">
+            <span>Пятюнь от МейМей:</span>
+            <div id="score">0</div>
+        </div>
+
+        <p class="hint">👆 Тапай прямо по лапке на картинке</p>
+    </div>
+
+    <script>
+        const pawZone = document.getElementById('pawZone');
+        const scoreEl = document.getElementById('score');
+        const imageContainer = document.getElementById('imageContainer');
+        const meymeyImg = document.getElementById('meymeyImg');
+
+        let score = 0;
+
+        function tapPaw(event) {
+            score++;
+            scoreEl.textContent = score;
+
+            meymeyImg.classList.add('pressed');
+            setTimeout(() => meymeyImg.classList.remove('pressed'), 200);
+
+            const plus = document.createElement('div');
+            plus.className = 'float-plus';
+            plus.textContent = '+1';
+
+            const rect = imageContainer.getBoundingClientRect();
+            plus.style.left = (event.clientX - rect.left) + 'px';
+            plus.style.top = (event.clientY - rect.top) + 'px';
+
+            imageContainer.appendChild(plus);
+            setTimeout(() => plus.remove(), 1000);
+        }
+
+        pawZone.addEventListener('click', tapPaw);
+        pawZone.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            tapPaw(e.touches[0]);
+        }, { passive: false });
+    </script>
+
+</body>
+</html>
